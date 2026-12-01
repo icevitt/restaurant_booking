@@ -27,8 +27,7 @@ ACTIONS = {
 }
 
 
-# Глобальні змінні Jinja (доступні й у макросах, що підключаються через import)
-CAFE_NAME = "Затишок"   # назва кафе: змінюється лише тут
+CAFE_NAME = "Затишок"
 app.jinja_env.globals.update(STATUSES=STATUSES, ACTIONS=ACTIONS, CAFE_NAME=CAFE_NAME)
 
 
@@ -52,7 +51,6 @@ def fmt_datetime(value):
     return value.strftime("%d.%m.%Y %H:%M:%S") if value else ""
 
 
-# Спільний SELECT для бронювань (з даними столика, зони та гостя)
 RESERVATION_SELECT = """
     SELECT r.*, t.number AS table_number, t.seats, z.name AS zone_name,
            c.full_name, c.phone
@@ -63,9 +61,6 @@ RESERVATION_SELECT = """
 """
 
 
-# =====================================================================
-#  Головна сторінка
-# =====================================================================
 @app.route("/")
 def index():
     stats = db.query_one("""
@@ -83,9 +78,6 @@ def index():
     return render_template("index.html", stats=stats, today_res=today_res, last_log=last_log)
 
 
-# =====================================================================
-#  Зони
-# =====================================================================
 @app.route("/zones")
 def zones_list():
     zones = db.query_all("""
@@ -155,9 +147,6 @@ def zone_delete(zone_id):
     return redirect(url_for("zones_list"))
 
 
-# =====================================================================
-#  Столики
-# =====================================================================
 @app.route("/tables")
 def tables_list():
     tables = db.query_all("""
@@ -252,9 +241,6 @@ def table_delete(table_id):
     return redirect(url_for("tables_list"))
 
 
-# =====================================================================
-#  Гості
-# =====================================================================
 @app.route("/customers")
 def customers_list():
     q = request.args.get("q", "").strip()
@@ -338,9 +324,6 @@ def customer_delete(customer_id):
     return redirect(url_for("customers_list"))
 
 
-# =====================================================================
-#  Бронювання
-# =====================================================================
 class BookingError(Exception):
     """Помилка бізнес-логіки: показуємо користувачу як повідомлення."""
 
@@ -385,7 +368,7 @@ def lock_and_check_table(cur, data, exclude_id=None):
             f"За столиком №{table['number']} лише {table['seats']} місць, "
             f"а гостей: {data['guests']}.")
     if data["status"] == "cancelled":
-        return  # скасоване бронювання час не займає
+        return
     cur.execute("SELECT is_table_available(%s, %s::date, %s::time, %s::time, %s) AS ok",
                 (data["table_id"], data["date"], data["start"], data["end"], exclude_id))
     if not cur.fetchone()["ok"]:
@@ -401,7 +384,7 @@ def create_reservation(form):
     conn = db.get_db()
     new_customer = False
     try:
-        with conn.cursor() as cur:                       # BEGIN (неявно)
+        with conn.cursor() as cur:
             customer_id = form.get("customer_id") or None
             if customer_id is None:
                 name = form.get("new_full_name", "").strip()
@@ -423,10 +406,10 @@ def create_reservation(form):
             """, (data["table_id"], customer_id, data["date"], data["start"], data["end"],
                   data["guests"], data["status"], data["comment"]))
             reservation_id = cur.fetchone()["id"]
-        conn.commit()                                     # COMMIT
+        conn.commit()
         return reservation_id
     except BookingError as e:
-        conn.rollback()                                   # ROLLBACK
+        conn.rollback()
         suffix = " Транзакцію скасовано (ROLLBACK): нового гостя не збережено." if new_customer else ""
         raise BookingError(str(e) + suffix)
     except errors.UniqueViolation:
@@ -565,9 +548,6 @@ def reservation_delete(reservation_id):
     return redirect(url_for("reservations_list"))
 
 
-# =====================================================================
-#  Журнал (заповнюється тригером)
-# =====================================================================
 @app.route("/log")
 def log_list():
     rows = db.query_all("""

@@ -1,8 +1,3 @@
--- =====================================================================
---  Кафе «Затишок», бронювання столиків: схема бази даних (PostgreSQL)
---  Файл можна запускати повторно: він спочатку видаляє старі об'єкти.
--- =====================================================================
-
 DROP TABLE IF EXISTS reservation_log CASCADE;
 DROP TABLE IF EXISTS reservations CASCADE;
 DROP TABLE IF EXISTS restaurant_tables CASCADE;
@@ -12,18 +7,12 @@ DROP FUNCTION IF EXISTS is_table_available(INT, DATE, TIME, TIME, INT) CASCADE;
 DROP FUNCTION IF EXISTS set_updated_at() CASCADE;
 DROP FUNCTION IF EXISTS log_reservation() CASCADE;
 
--- ---------------------------------------------------------------------
---  1. Таблиці
--- ---------------------------------------------------------------------
-
--- Зони залу: основний зал, тераса, VIP ...
 CREATE TABLE zones (
     id          SERIAL       PRIMARY KEY,
     name        VARCHAR(50)  NOT NULL UNIQUE,
     description TEXT
 );
 
--- Столики (зв'язок 1:N із zones)
 CREATE TABLE restaurant_tables (
     id        SERIAL   PRIMARY KEY,
     zone_id   INT      NOT NULL REFERENCES zones(id),
@@ -32,7 +21,6 @@ CREATE TABLE restaurant_tables (
     is_active BOOLEAN  NOT NULL DEFAULT TRUE
 );
 
--- Гості
 CREATE TABLE customers (
     id        SERIAL        PRIMARY KEY,
     full_name VARCHAR(100)  NOT NULL,
@@ -40,7 +28,6 @@ CREATE TABLE customers (
     email     VARCHAR(100)
 );
 
--- Бронювання (зв'язує столик і гостя)
 CREATE TABLE reservations (
     id               SERIAL       PRIMARY KEY,
     table_id         INT          NOT NULL REFERENCES restaurant_tables(id),
@@ -60,8 +47,6 @@ CREATE TABLE reservations (
 CREATE INDEX idx_reservations_table_date ON reservations (table_id, reservation_date);
 CREATE INDEX idx_reservations_customer   ON reservations (customer_id);
 
--- Журнал дій. Зовнішнього ключа на reservations НЕМАЄ навмисно:
--- записи журналу мають лишатися навіть після видалення бронювання.
 CREATE TABLE reservation_log (
     id             SERIAL       PRIMARY KEY,
     reservation_id INT,
@@ -72,10 +57,6 @@ CREATE TABLE reservation_log (
     changed_at     TIMESTAMP    NOT NULL DEFAULT now()
 );
 
--- ---------------------------------------------------------------------
---  2. Функція: чи вільний столик у цей час?
---     p_exclude_id - id бронювання, яке не враховуємо (потрібно при редагуванні)
--- ---------------------------------------------------------------------
 CREATE FUNCTION is_table_available(
     p_table_id INT,
     p_date     DATE,
@@ -92,15 +73,12 @@ CREATE FUNCTION is_table_available(
             WHERE r.table_id = p_table_id
               AND r.reservation_date = p_date
               AND r.status <> 'cancelled'
-              AND r.start_time < p_end          -- інтервали перетинаються
+              AND r.start_time < p_end
               AND r.end_time   > p_start
               AND (p_exclude_id IS NULL OR r.id <> p_exclude_id)
         );
 $$ LANGUAGE sql STABLE;
 
--- ---------------------------------------------------------------------
---  3. Тригер 1: автоматичне оновлення updated_at
--- ---------------------------------------------------------------------
 CREATE FUNCTION set_updated_at() RETURNS trigger AS $$
 BEGIN
     NEW.updated_at := now();
@@ -112,9 +90,6 @@ CREATE TRIGGER trg_reservations_updated
 BEFORE UPDATE ON reservations
 FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- ---------------------------------------------------------------------
---  4. Тригер 2: журнал змін бронювань
--- ---------------------------------------------------------------------
 CREATE FUNCTION log_reservation() RETURNS trigger AS $$
 BEGIN
     IF TG_OP = 'INSERT' THEN
@@ -150,7 +125,7 @@ BEGIN
                        to_char(OLD.start_time, 'HH24:MI'),
                        to_char(OLD.end_time,   'HH24:MI')));
     END IF;
-    RETURN NULL;   -- для AFTER-тригера значення не важливе
+    RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
 

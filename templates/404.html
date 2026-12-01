@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-4">404</h1>
+  <p class="muted">Такої сторінки або запису не існує.</p>
+  <a class="btn btn-accent" href="{{ url_for('index') }}">На головну</a>
+</div>
+{% endblock %}

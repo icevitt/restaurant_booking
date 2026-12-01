@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Столики{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="page-title h3 mb-0">Столики</h1>
+  <a class="btn btn-accent" href="{{ url_for('table_new') }}">+ Новий столик</a>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>№</th><th>Зона</th><th>Кількість місць</th><th>Стан</th><th>Майбутні бронювання</th><th></th></tr></thead>
+      <tbody>
+      {% for t in tables %}
+        <tr>
+          <td class="fw-semibold"><a href="{{ url_for('table_detail', table_id=t.id) }}">№{{ t.number }}</a></td>
+          <td>{{ t.zone_name }}</td>
+          <td>{{ t.seats }}</td>
+          <td>{% if t.is_active %}<span class="badge text-bg-success">Працює</span>{% else %}<span class="badge text-bg-secondary">Вимкнено</span>{% endif %}</td>
+          <td>{{ t.upcoming }}</td>
+          <td class="text-end">
+            <a class="btn btn-outline-accent btn-sm" href="{{ url_for('table_edit', table_id=t.id) }}">Редагувати</a>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted p-3">Столиків ще немає.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

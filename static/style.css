@@ -1,0 +1,23 @@
+:root {
+  --accent: #b4532a;
+  --accent-dark: #8f3f1d;
+  --bg: #f7f4ef;
+}
+body { background: var(--bg); color: #2b2622; }
+.navbar { background: #2b2622; }
+.navbar-brand { font-weight: 700; letter-spacing: .02em; }
+.navbar-brand span { color: #e8a27c; }
+.nav-link.active { color: #fff !important; border-bottom: 2px solid #e8a27c; }
+.btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-accent:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+.btn-outline-accent { color: var(--accent); border-color: var(--accent); }
+.btn-outline-accent:hover { background: var(--accent); color: #fff; }
+a { color: var(--accent); }
+a:hover { color: var(--accent-dark); }
+.card { border: 0; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.stat-card .display-6 { font-weight: 700; color: var(--accent); }
+.table > :not(caption) > * > * { padding: .7rem .75rem; }
+.table thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: #7a6f66; }
+.page-title { font-weight: 700; }
+.muted { color: #7a6f66; }
+footer { color: #9a8f86; font-size: .85rem; }

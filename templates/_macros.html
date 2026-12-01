@@ -1,0 +1,52 @@
+{% macro badge(status) %}
+  <span class="badge text-bg-{{ STATUSES[status][1] }}">{{ STATUSES[status][0] }}</span>
+{% endmacro %}
+
+{% macro delete_form(url, text='Видалити', confirm='Ви впевнені?') %}
+  <form method="post" action="{{ url }}" class="d-inline"
+        onsubmit="return confirm('{{ confirm }}');">
+    <button class="btn btn-outline-danger btn-sm">{{ text }}</button>
+  </form>
+{% endmacro %}
+
+{% macro status_buttons(r) %}
+  {% for key, label in [('confirmed', 'Підтвердити'), ('completed', 'Завершити'), ('cancelled', 'Скасувати')] %}
+    {% if r.status != key %}
+      <form method="post" action="{{ url_for('reservation_status', reservation_id=r.id) }}" class="d-inline">
+        <input type="hidden" name="status" value="{{ key }}">
+        <button class="btn btn-outline-secondary btn-sm">{{ label }}</button>
+      </form>
+    {% endif %}
+  {% endfor %}
+{% endmacro %}
+
+{# Таблиця бронювань; show_customer / show_table керують колонками #}
+{% macro reservations_table(reservations, show_customer=True, show_table=True) %}
+  {% if reservations %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr>
+        <th>Дата</th><th>Час</th>
+        {% if show_table %}<th>Столик</th>{% endif %}
+        {% if show_customer %}<th>Гість</th>{% endif %}
+        <th>Кількість гостей</th><th>Статус</th><th></th>
+      </tr></thead>
+      <tbody>
+      {% for r in reservations %}
+        <tr>
+          <td>{{ r.reservation_date|dmy }}</td>
+          <td>{{ r.start_time|hm }}–{{ r.end_time|hm }}</td>
+          {% if show_table %}<td><a href="{{ url_for('table_detail', table_id=r.table_id) }}">№{{ r.table_number }}</a> <span class="muted small">{{ r.zone_name }}</span></td>{% endif %}
+          {% if show_customer %}<td><a href="{{ url_for('customer_detail', customer_id=r.customer_id) }}">{{ r.full_name }}</a></td>{% endif %}
+          <td>{{ r.guests_count }}</td>
+          <td>{{ badge(r.status) }}</td>
+          <td class="text-end"><a class="btn btn-outline-accent btn-sm" href="{{ url_for('reservation_detail', reservation_id=r.id) }}">Відкрити</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted mb-0 p-3">Бронювань немає.</p>
+  {% endif %}
+{% endmacro %}

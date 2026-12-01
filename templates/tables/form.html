@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Новий столик' if is_new else 'Редагування столика' }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{{ url_for('tables_list') }}">← Усі столики</a></nav>
+<h1 class="page-title h3 mb-3">{{ 'Новий столик' if is_new else 'Редагування столика' }}</h1>
+<div class="card" style="max-width: 640px"><div class="card-body">
+  <form method="post">
+    <div class="mb-3">
+      <label class="form-label" for="zone_id">Зона</label>
+      <select class="form-select" id="zone_id" name="zone_id" required>
+        <option value="">— оберіть зону —</option>
+        {% for z in zones %}
+          <option value="{{ z.id }}" {{ 'selected' if table.zone_id|string == z.id|string }}>{{ z.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="row">
+      <div class="col-6 mb-3">
+        <label class="form-label" for="number">Номер</label>
+        <input class="form-control" type="number" min="1" id="number" name="number" required value="{{ table.number or '' }}">
+      </div>
+      <div class="col-6 mb-3">
+        <label class="form-label" for="seats">Кількість місць</label>
+        <input class="form-control" type="number" min="1" id="seats" name="seats" required value="{{ table.seats or '' }}">
+      </div>
+    </div>
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" id="is_active" name="is_active" {{ 'checked' if table.is_active == 'on' }}>
+      <label class="form-check-label" for="is_active">Столик працює (доступний для бронювання)</label>
+    </div>
+    <button class="btn btn-accent">Зберегти</button>
+    <a class="btn btn-link" href="{{ url_for('tables_list') }}">Скасувати</a>
+  </form>
+</div></div>
+{% endblock %}

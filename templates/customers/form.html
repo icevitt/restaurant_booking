@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Новий гість' if is_new else 'Редагування гостя' }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{{ url_for('customers_list') }}">← Усі гості</a></nav>
+<h1 class="page-title h3 mb-3">{{ 'Новий гість' if is_new else 'Редагування гостя' }}</h1>
+<div class="card" style="max-width: 640px"><div class="card-body">
+  <form method="post">
+    <div class="mb-3">
+      <label class="form-label" for="full_name">Ім'я та прізвище</label>
+      <input class="form-control" id="full_name" name="full_name" maxlength="100" required value="{{ customer.full_name or '' }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="phone">Телефон</label>
+      <input class="form-control" id="phone" name="phone" maxlength="20" required placeholder="+380..." value="{{ customer.phone or '' }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="email">Email (необов'язково)</label>
+      <input class="form-control" type="email" id="email" name="email" maxlength="100" value="{{ customer.email or '' }}">
+    </div>
+    <button class="btn btn-accent">Зберегти</button>
+    <a class="btn btn-link" href="{{ url_for('customers_list') }}">Скасувати</a>
+  </form>
+</div></div>
+{% endblock %}

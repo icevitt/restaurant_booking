@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge, status_buttons %}
+{% block title %}Бронювання{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="page-title h3 mb-0">Бронювання</h1>
+  <a class="btn btn-accent" href="{{ url_for('reservation_new') }}">+ Нове бронювання</a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto">
+    <input class="form-control" type="date" name="date" value="{{ f_date }}">
+  </div>
+  <div class="col-auto">
+    <select class="form-select" name="status">
+      <option value="">Усі статуси</option>
+      {% for key, (label, color) in STATUSES.items() %}
+        <option value="{{ key }}" {{ 'selected' if f_status == key }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-secondary">Фільтрувати</button>
+    {% if f_date or f_status %}<a class="btn btn-link" href="{{ url_for('reservations_list') }}">Скинути</a>{% endif %}
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr>
+        <th>Дата</th><th>Час</th><th>Столик</th><th>Гість</th><th>Кількість гостей</th><th>Статус</th><th class="text-end">Дії</th>
+      </tr></thead>
+      <tbody>
+      {% for r in reservations %}
+        <tr>
+          <td>{{ r.reservation_date|dmy }}</td>
+          <td>{{ r.start_time|hm }}–{{ r.end_time|hm }}</td>
+          <td><a href="{{ url_for('table_detail', table_id=r.table_id) }}">№{{ r.table_number }}</a> <span class="muted small">{{ r.zone_name }}</span></td>
+          <td><a href="{{ url_for('customer_detail', customer_id=r.customer_id) }}">{{ r.full_name }}</a></td>
+          <td>{{ r.guests_count }}</td>
+          <td>{{ badge(r.status) }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-outline-accent btn-sm" href="{{ url_for('reservation_detail', reservation_id=r.id) }}">Відкрити</a>
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('reservation_edit', reservation_id=r.id) }}">Редагувати</a>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="muted p-3">Бронювань за цими умовами немає.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

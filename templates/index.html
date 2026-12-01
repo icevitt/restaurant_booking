@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import reservations_table %}
+{% block content %}
+<h1 class="page-title h3 mb-4">Головна</h1>
+
+<div class="row g-3 mb-4">
+  {% for label, value, link in [
+      ('Активні бронювання', stats.upcoming, url_for('reservations_list')),
+      ('Столики', stats.tables, url_for('tables_list')),
+      ('Зони', stats.zones, url_for('zones_list')),
+      ('Гості', stats.customers, url_for('customers_list'))] %}
+  <div class="col-6 col-md-3">
+    <a href="{{ link }}" class="text-decoration-none">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="muted small">{{ label }}</div>
+        <div class="display-6">{{ value }}</div>
+      </div></div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header bg-white fw-semibold">Сьогодні, {{ today.strftime('%d.%m.%Y') }}</div>
+      {{ reservations_table(today_res) }}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+        Останні події <a class="small" href="{{ url_for('log_list') }}">весь журнал</a>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for l in last_log %}
+          <li class="list-group-item">
+            <div class="small muted">{{ l.changed_at|dmyhms }}</div>
+            <strong>{{ ACTIONS.get(l.action, l.action) }}</strong>
+            {% if l.reservation_id %}· бронювання #{{ l.reservation_id }}{% endif %}
+          </li>
+        {% else %}
+          <li class="list-group-item muted">Подій ще немає.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

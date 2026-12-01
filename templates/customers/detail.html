@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import delete_form, reservations_table %}
+{% block title %}{{ customer.full_name }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{{ url_for('customers_list') }}">← Усі гості</a></nav>
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="page-title h3 mb-1">{{ customer.full_name }}</h1>
+    <p class="muted mb-0">{{ customer.phone }}{% if customer.email %} · {{ customer.email }}{% endif %}</p>
+  </div>
+  <div>
+    <a class="btn btn-accent btn-sm" href="{{ url_for('reservation_new', customer_id=customer.id) }}">Нове бронювання</a>
+    <a class="btn btn-outline-accent btn-sm" href="{{ url_for('customer_edit', customer_id=customer.id) }}">Редагувати</a>
+    {{ delete_form(url_for('customer_delete', customer_id=customer.id), confirm='Видалити гостя?') }}
+  </div>
+</div>
+<div class="card">
+  <div class="card-header bg-white fw-semibold">Історія бронювань</div>
+  {{ reservations_table(reservations, show_customer=False) }}
+</div>
+{% endblock %}

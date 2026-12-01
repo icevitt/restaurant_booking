@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import delete_form %}
+{% block title %}{{ zone.name }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{{ url_for('zones_list') }}">← Усі зони</a></nav>
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="page-title h3 mb-1">{{ zone.name }}</h1>
+    <p class="muted mb-0">{{ zone.description or 'Без опису' }}</p>
+  </div>
+  <div>
+    <a class="btn btn-outline-accent btn-sm" href="{{ url_for('zone_edit', zone_id=zone.id) }}">Редагувати</a>
+    {{ delete_form(url_for('zone_delete', zone_id=zone.id), confirm='Видалити зону?') }}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">Столики в зоні</span>
+    <a class="btn btn-accent btn-sm" href="{{ url_for('table_new', zone_id=zone.id) }}">+ Додати столик</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>№</th><th>Кількість місць</th><th>Стан</th><th></th></tr></thead>
+      <tbody>
+      {% for t in tables %}
+        <tr>
+          <td class="fw-semibold">{{ t.number }}</td>
+          <td>{{ t.seats }}</td>
+          <td>{% if t.is_active %}<span class="badge text-bg-success">Працює</span>{% else %}<span class="badge text-bg-secondary">Вимкнено</span>{% endif %}</td>
+          <td class="text-end"><a class="btn btn-outline-accent btn-sm" href="{{ url_for('table_detail', table_id=t.id) }}">Відкрити</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="muted p-3">У цій зоні ще немає столиків.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

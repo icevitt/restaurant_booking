@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge %}
+{% block title %}Журнал{% endblock %}
+{% block content %}
+<h1 class="page-title h3 mb-3">Журнал змін</h1>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Час</th><th>Дія</th><th>Бронювання</th><th>Статус</th><th>Деталі</th></tr></thead>
+      <tbody>
+      {% for l in rows %}
+        <tr>
+          <td class="text-nowrap">{{ l.changed_at|dmyhms }}</td>
+          <td>{{ ACTIONS.get(l.action, l.action) }}</td>
+          <td>
+            {% if l.table_number %}
+              <a href="{{ url_for('reservation_detail', reservation_id=l.reservation_id) }}">#{{ l.reservation_id }}</a>
+              <span class="muted small">{{ l.full_name }}</span>
+            {% else %}
+              #{{ l.reservation_id }} <span class="muted small">(видалено)</span>
+            {% endif %}
+          </td>
+          <td class="text-nowrap">
+            {% if l.old_status %}{{ badge(l.old_status) }}{% endif %}
+            {% if l.old_status and l.new_status %} → {% endif %}
+            {% if l.new_status %}{{ badge(l.new_status) }}{% endif %}
+          </td>
+          <td class="muted small">{{ l.details or '' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted p-3">Журнал порожній.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

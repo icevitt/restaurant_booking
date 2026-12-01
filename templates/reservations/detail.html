@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge, delete_form, status_buttons %}
+{% block title %}Бронювання #{{ r.id }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{{ url_for('reservations_list') }}">← Усі бронювання</a></nav>
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <h1 class="page-title h3 mb-0">Бронювання #{{ r.id }} {{ badge(r.status) }}</h1>
+  <div>
+    <a class="btn btn-outline-accent btn-sm" href="{{ url_for('reservation_edit', reservation_id=r.id) }}">Редагувати</a>
+    {{ delete_form(url_for('reservation_delete', reservation_id=r.id), confirm='Видалити бронювання?') }}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Гість</dt>
+        <dd class="col-sm-8"><a href="{{ url_for('customer_detail', customer_id=r.customer_id) }}">{{ r.full_name }}</a> · {{ r.phone }}</dd>
+        <dt class="col-sm-4">Столик</dt>
+        <dd class="col-sm-8"><a href="{{ url_for('table_detail', table_id=r.table_id) }}">№{{ r.table_number }}</a> ({{ r.zone_name }}, {{ r.seats }} місць)</dd>
+        <dt class="col-sm-4">Дата</dt><dd class="col-sm-8">{{ r.reservation_date|dmy }}</dd>
+        <dt class="col-sm-4">Час</dt><dd class="col-sm-8">{{ r.start_time|hm }}–{{ r.end_time|hm }}</dd>
+        <dt class="col-sm-4">Кількість гостей</dt><dd class="col-sm-8">{{ r.guests_count }}</dd>
+        <dt class="col-sm-4">Коментар</dt><dd class="col-sm-8">{{ r.comment or '—' }}</dd>
+        <dt class="col-sm-4">Створено</dt><dd class="col-sm-8">{{ r.created_at|dmyhms }}</dd>
+        <dt class="col-sm-4">Оновлено</dt><dd class="col-sm-8">{{ r.updated_at|dmyhms }} <span class="muted small">(поле оновлює тригер)</span></dd>
+      </dl>
+    </div></div>
+    <div class="mt-3">
+      <span class="muted small me-1">Змінити статус:</span> {{ status_buttons(r) }}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header bg-white fw-semibold">Історія змін (журнал)</div>
+      <ul class="list-group list-group-flush">
+        {% for l in log %}
+          <li class="list-group-item">
+            <div class="small muted">{{ l.changed_at|dmyhms }}</div>
+            <strong>{{ ACTIONS.get(l.action, l.action) }}</strong>
+            {% if l.old_status %}{{ badge(l.old_status) }} →{% endif %}
+            {% if l.new_status %}{{ badge(l.new_status) }}{% endif %}
+            {% if l.details %}<div class="small muted">{{ l.details }}</div>{% endif %}
+          </li>
+        {% else %}
+          <li class="list-group-item muted">Записів немає.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

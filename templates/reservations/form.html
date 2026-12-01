@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Нове бронювання' if is_new else 'Редагування бронювання' }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{{ url_for('reservations_list') }}">← Усі бронювання</a></nav>
+<h1 class="page-title h3 mb-3">{{ 'Нове бронювання' if is_new else 'Редагування бронювання #' ~ reservation_id }}</h1>
+
+<div class="card" style="max-width: 760px"><div class="card-body">
+  <form method="post">
+
+    {# ---- Гість ---- #}
+    <div class="mb-3">
+      <label class="form-label" for="customer_id">Гість</label>
+      <select class="form-select" id="customer_id" name="customer_id" {{ '' if is_new else 'required' }}>
+        {% if is_new %}<option value="">+ Новий гість (заповніть поля нижче)</option>{% endif %}
+        {% for c in customers %}
+          <option value="{{ c.id }}" {{ 'selected' if r.customer_id|string == c.id|string }}>{{ c.full_name }} · {{ c.phone }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    {% if is_new %}
+    <div class="border rounded p-3 mb-3 bg-light" id="new-customer-box">
+      <div class="small muted mb-2">Новий гість зберігається разом із бронюванням в одній транзакції.</div>
+      <div class="row g-2">
+        <div class="col-md-5"><input class="form-control" name="new_full_name" placeholder="Ім'я та прізвище" value="{{ r.new_full_name or '' }}"></div>
+        <div class="col-md-3"><input class="form-control" name="new_phone" placeholder="+380..." value="{{ r.new_phone or '' }}"></div>
+        <div class="col-md-4"><input class="form-control" type="email" name="new_email" placeholder="Email (необов'язково)" value="{{ r.new_email or '' }}"></div>
+      </div>
+    </div>
+    {% endif %}
+
+    {# ---- Столик ---- #}
+    <div class="mb-3">
+      <label class="form-label" for="table_id">Столик</label>
+      <select class="form-select" id="table_id" name="table_id" required>
+        <option value="">— оберіть столик —</option>
+        {% for t in tables %}
+          <option value="{{ t.id }}" {{ 'selected' if r.table_id|string == t.id|string }} {{ 'disabled' if not t.is_active }}>
+            №{{ t.number }} · {{ t.zone_name }} · {{ t.seats }} місць{{ ' (не працює)' if not t.is_active }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    {# ---- Дата й час ---- #}
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="reservation_date">Дата</label>
+        <input class="form-control" type="date" id="reservation_date" name="reservation_date" required value="{{ r.reservation_date or '' }}">
+      </div>
+      <div class="col-6 col-md-3 mb-3">
+        <label class="form-label" for="start_time">Початок</label>
+        <input class="form-control" type="time" id="start_time" name="start_time" required value="{{ r.start_time or '' }}">
+      </div>
+      <div class="col-6 col-md-3 mb-3">
+        <label class="form-label" for="end_time">Кінець</label>
+        <input class="form-control" type="time" id="end_time" name="end_time" required value="{{ r.end_time or '' }}">
+      </div>
+      <div class="col-md-2 mb-3">
+        <label class="form-label" for="guests_count">Гостей</label>
+        <input class="form-control" type="number" min="1" id="guests_count" name="guests_count" required value="{{ r.guests_count or '' }}">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="status">Статус</label>
+        <select class="form-select" id="status" name="status">
+          {% for key, (label, color) in STATUSES.items() %}
+            <option value="{{ key }}" {{ 'selected' if r.status == key }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-8 mb-3">
+        <label class="form-label" for="comment">Коментар</label>
+        <input class="form-control" id="comment" name="comment" value="{{ r.comment or '' }}">
+      </div>
+    </div>
+
+    <button class="btn btn-accent">Зберегти</button>
+    <a class="btn btn-link" href="{{ url_for('reservations_list') }}">Скасувати</a>
+  </form>
+</div></div>
+{% endblock %}

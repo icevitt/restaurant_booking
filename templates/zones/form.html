@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Нова зона' if is_new else 'Редагування зони' }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{{ url_for('zones_list') }}">← Усі зони</a></nav>
+<h1 class="page-title h3 mb-3">{{ 'Нова зона' if is_new else 'Редагування зони' }}</h1>
+<div class="card" style="max-width: 640px"><div class="card-body">
+  <form method="post">
+    <div class="mb-3">
+      <label class="form-label" for="name">Назва</label>
+      <input class="form-control" id="name" name="name" maxlength="50" required value="{{ zone.name or '' }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="description">Опис</label>
+      <textarea class="form-control" id="description" name="description" rows="3">{{ zone.description or '' }}</textarea>
+    </div>
+    <button class="btn btn-accent">Зберегти</button>
+    <a class="btn btn-link" href="{{ url_for('zones_list') }}">Скасувати</a>
+  </form>
+</div></div>
+{% endblock %}

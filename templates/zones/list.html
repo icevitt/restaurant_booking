@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Зони{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="page-title h3 mb-0">Зони залу</h1>
+  <a class="btn btn-accent" href="{{ url_for('zone_new') }}">+ Нова зона</a>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Назва</th><th>Опис</th><th>Кількість столиків</th><th></th></tr></thead>
+      <tbody>
+      {% for z in zones %}
+        <tr>
+          <td class="fw-semibold"><a href="{{ url_for('zone_detail', zone_id=z.id) }}">{{ z.name }}</a></td>
+          <td class="muted">{{ z.description or '—' }}</td>
+          <td>{{ z.tables_count }}</td>
+          <td class="text-end">
+            <a class="btn btn-outline-accent btn-sm" href="{{ url_for('zone_edit', zone_id=z.id) }}">Редагувати</a>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="muted p-3">Зон ще немає.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

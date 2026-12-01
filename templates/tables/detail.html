@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import delete_form, reservations_table %}
+{% block title %}Столик №{{ table.number }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{{ url_for('tables_list') }}">← Усі столики</a></nav>
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="page-title h3 mb-1">Столик №{{ table.number }}</h1>
+    <p class="muted mb-0">
+      Зона: <a href="{{ url_for('zone_detail', zone_id=table.zone_id) }}">{{ table.zone_name }}</a>
+      · {{ table.seats }} місць ·
+      {% if table.is_active %}<span class="badge text-bg-success">Працює</span>{% else %}<span class="badge text-bg-secondary">Вимкнено</span>{% endif %}
+    </p>
+  </div>
+  <div>
+    <a class="btn btn-accent btn-sm" href="{{ url_for('reservation_new', table_id=table.id) }}">Забронювати</a>
+    <a class="btn btn-outline-accent btn-sm" href="{{ url_for('table_edit', table_id=table.id) }}">Редагувати</a>
+    {{ delete_form(url_for('table_delete', table_id=table.id), confirm='Видалити столик?') }}
+  </div>
+</div>
+<div class="card">
+  <div class="card-header bg-white fw-semibold">Бронювання цього столика</div>
+  {{ reservations_table(reservations, show_table=False) }}
+</div>
+{% endblock %}

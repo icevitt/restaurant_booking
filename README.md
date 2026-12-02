@@ -37,4 +37,3 @@ python app.py
 
 ## Технології
 Python, Flask, PostgreSQL, Bootstrap
-Python, Flask, PostgreSQL, Bootstrap
